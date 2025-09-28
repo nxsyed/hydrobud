@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HydroBuddy Advanced Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #2c5530;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 10px;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 12px 16px;
+            color: #555;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .main-content {
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .status-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border-left: 5px solid #4CAF50;
+            transition: transform 0.3s ease;
+        }
+
+        .status-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .status-card.warning {
+            border-left-color: #FF9800;
+        }
+
+        .status-card.critical {
+            border-left-color: #F44336;
+        }
+
+        .status-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2c5530;
+            margin-bottom: 5px;
+        }
+
+        .status-label {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .status-range {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .chart-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #2c5530;
+        }
+
+        .controls-panel {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 20px;
+        }
+
+        .control-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .control-item {
+            text-align: center;
+        }
+
+        .control-item label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #ddd;
+            outline: none;
+            margin-bottom: 10px;
+        }
+
+        .slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4CAF50;
+            cursor: pointer;
+        }
+
+        .btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background: #45a049;
+        }
+
+        .btn-warning {
+            background: #FF9800;
+        }
+
+        .btn-warning:hover {
+            background: #e68900;
+        }
+
+        .btn-danger {
+            background: #F44336;
+        }
+
+        .btn-danger:hover {
+            background: #da190b;
+        }
+
+        .recommendations {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .recommendation-item {
+            padding: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #4CAF50;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+
+        .recommendation-item.warning {
+            border-left-color: #FF9800;
+        }
+
+        .recommendation-item.critical {
+            border-left-color: #F44336;
+        }
+
+        .health-score {
+            font-size: 48px;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .health-excellent { color: #4CAF50; }
+        .health-good { color: #8BC34A; }
+        .health-fair { color: #FF9800; }
+        .health-poor { color: #F44336; }
+
+        .growth-stage {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: fixed;
+                left: -250px;
+                top: 0;
+                height: 100vh;
+                z-index: 1000;
+                transition: left 0.3s ease;
+            }
+
+            .sidebar.open {
+                left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <nav class="sidebar">
+            <div class="logo">
+                <h1>🌱 HydroBuddy</h1>
+                <p>Smart Hydroponics</p>
+            </div>
+
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#dashboard" class="nav-link active" onclick="showSection('dashboard')">
+                        📊 Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#analytics" class="nav-link" onclick="showSection('analytics')">
+                        📈 Analytics
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#controls" class="nav-link" onclick="showSection('controls')">
+                        🎛️ Controls
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#settings" class="nav-link" onclick="showSection('settings')">
+                        ⚙️ Settings
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#alerts" class="nav-link" onclick="showSection('alerts')">
+                        🚨 Alerts
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <div id="dashboard-section">
+                <div class="header">
+                    <h2>System Overview</h2>
+                    <p>Real-time monitoring and control of your hydroponic system</p>
+                    <div id="last-updated">Last updated: <span id="timestamp">--</span></div>
+                </div>
+
+                <div class="status-grid" id="statusGrid">
+                    <!-- Sensor cards will be populated by JavaScript -->
+                </div>
+
+                <div class="growth-stage" id="growthStage">
+                    <h3>Current Growth Stage: <span id="currentStage">Vegetative</span></h3>
+                    <p>Stage Duration: <span id="stageDuration">12 days</span></p>
+                </div>
+
+                <div class="health-score">
+                    Plant Health Score: <span id="healthScore" class="health-excellent">95%</span>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3 class="chart-title">Environmental Trends (24h)</h3>
+                        <canvas id="environmentChart"></canvas>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3 class="chart-title">Water Quality (24h)</h3>
+                        <canvas id="waterQualityChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="recommendations" id="recommendations">
+                    <h3>Smart Recommendations</h3>
+                    <div id="recommendationsList">
+                        <!-- Recommendations will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <div id="controls-section" style="display: none;">
+                <div class="controls-panel">
+                    <h2>Manual Controls</h2>
+
+                    <div class="control-group">
+                        <div class="control-item">
+                            <label for="lightIntensity">LED Light Intensity</label>
+                            <input type="range" id="lightIntensity" class="slider" min="0" max="100" value="80">
+                            <span id="lightValue">80%</span>
+                        </div>
+
+                        <div class="control-item">
+                            <label for="pumpSpeed">Water Pump Speed</label>
+                            <input type="range" id="pumpSpeed" class="slider" min="0" max="100" value="60">
+                            <span id="pumpValue">60%</span>
+                        </div>
+
+                        <div class="control-item">
+                            <label for="fanSpeed">Ventilation Fan</label>
+                            <input type="range" id="fanSpeed" class="slider" min="0" max="100" value="40">
+                            <span id="fanValue">40%</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <button class="btn" onclick="dosePHUp()">Dose pH UP</button>
+                        <button class="btn" onclick="dosePHDown()">Dose pH DOWN</button>
+                        <button class="btn" onclick="doseNutrients()">Dose Nutrients</button>
+                        <button class="btn" onclick="addWater()">Add Water</button>
+                    </div>
+
+                    <div class="control-group">
+                        <button class="btn btn-warning" onclick="toggleSystem()">Toggle System</button>
+                        <button class="btn" onclick="optimizeNow()">Optimize Now</button>
+                        <button class="btn btn-danger" onclick="emergencyStop()">Emergency Stop</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="settings-section" style="display: none;">
+                <div class="controls-panel">
+                    <h2>System Settings</h2>
+
+                    <div class="control-group">
+                        <div class="control-item">
+                            <label for="plantType">Plant Type</label>
+                            <select id="plantType" onchange="updatePlantProfile()">
+                                <option value="lettuce">Lettuce</option>
+                                <option value="tomato">Tomato</option>
+                                <option value="basil">Basil</option>
+                                <option value="spinach">Spinach</option>
+                                <option value="custom">Custom</option>
+                            </select>
+                        </div>
+
+                        <div class="control-item">
+                            <label for="growthStageSelect">Growth Stage</label>
+                            <select id="growthStageSelect" onchange="updateGrowthStage()">
+                                <option value="0">Seedling</option>
+                                <option value="1">Vegetative</option>
+                                <option value="2">Flowering</option>
+                                <option value="3">Fruiting</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-item">
+                            <label for="photoperiod">Photoperiod (hours)</label>
+                            <input type="range" id="photoperiod" class="slider" min="8" max="20" value="16">
+                            <span id="photoperiodValue">16 hours</span>
+                        </div>
+
+                        <div class="control-item">
+                            <label for="lightStart">Light Start Time</label>
+                            <input type="time" id="lightStart" value="06:00">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let currentData = {};
+        let environmentChart, waterQualityChart;
+        let chartData = {
+            labels: [],
+            temperature: [],
+            humidity: [],
+            ph: [],
+            tds: [],
+            waterTemp: []
+        };
+
+        function initCharts() {
+            // Environment Chart
+            const envCtx = document.getElementById('environmentChart').getContext('2d');
+            environmentChart = new Chart(envCtx, {
+                type: 'line',
+                data: {
+                    labels: chartData.labels,
+                    datasets: [{
+                        label: 'Air Temperature (°C)',
+                        data: chartData.temperature,
+                        borderColor: '#FF6384',
+                        tension: 0.1
+                    }, {
+                        label: 'Humidity (%)',
+                        data: chartData.humidity,
+                        borderColor: '#36A2EB',
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Water Quality Chart
+            const waterCtx = document.getElementById('waterQualityChart').getContext('2d');
+            waterQualityChart = new Chart(waterCtx, {
+                type: 'line',
+                data: {
+                    labels: chartData.labels,
+                    datasets: [{
+                        label: 'pH',
+                        data: chartData.ph,
+                        borderColor: '#4BC0C0',
+                        tension: 0.1,
+                        yAxisID: 'y'
+                    }, {
+                        label: 'TDS (ppm)',
+                        data: chartData.tds,
+                        borderColor: '#9966FF',
+                        tension: 0.1,
+                        yAxisID: 'y1'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            min: 4,
+                            max: 8
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            min: 0,
+                            max: 2000,
+                            grid: {
+                                drawOnChartArea: false,
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateData() {
+            fetch('/data')
+                .then(response => response.json())
+                .then(data => {
+                    currentData = data;
+                    updateStatusCards(data);
+                    updateCharts(data);
+                    updateTimestamp();
+                    updateHealthScore(data);
+                })
+                .catch(error => console.error('Error fetching data:', error));
+        }
+
+        function updateStatusCards(data) {
+            const grid = document.getElementById('statusGrid');
+            grid.innerHTML = `
+                <div class="status-card ${getStatusClass(data.airTemp, 20, 25)}">
+                    <div class="status-value">${data.airTemp?.toFixed(1) || '--'}°C</div>
+                    <div class="status-label">Air Temperature</div>
+                    <div class="status-range">Optimal: 20-25°C</div>
+                </div>
+                <div class="status-card ${getStatusClass(data.humidity, 50, 70)}">
+                    <div class="status-value">${data.humidity?.toFixed(1) || '--'}%</div>
+                    <div class="status-label">Humidity</div>
+                    <div class="status-range">Optimal: 50-70%</div>
+                </div>
+                <div class="status-card ${getStatusClass(data.waterTemp, 18, 22)}">
+                    <div class="status-value">${data.waterTemp?.toFixed(1) || '--'}°C</div>
+                    <div class="status-label">Water Temperature</div>
+                    <div class="status-range">Optimal: 18-22°C</div>
+                </div>
+                <div class="status-card ${getStatusClass(data.pH, 5.5, 6.5)}">
+                    <div class="status-value">${data.pH?.toFixed(2) || '--'}</div>
+                    <div class="status-label">pH Level</div>
+                    <div class="status-range">Optimal: 5.5-6.5</div>
+                </div>
+                <div class="status-card ${getStatusClass(data.tds, 600, 1200)}">
+                    <div class="status-value">${data.tds?.toFixed(0) || '--'}</div>
+                    <div class="status-label">TDS (ppm)</div>
+                    <div class="status-range">Optimal: 600-1200</div>
+                </div>
+                <div class="status-card ${getStatusClass(data.waterLevel, 30, 100)}">
+                    <div class="status-value">${data.waterLevel?.toFixed(1) || '--'}%</div>
+                    <div class="status-label">Water Level</div>
+                    <div class="status-range">Minimum: 30%</div>
+                </div>
+                <div class="status-card ${getStatusClass(data.light, 200, 400)}">
+                    <div class="status-value">${data.light?.toFixed(0) || '--'}</div>
+                    <div class="status-label">Light Intensity (lux)</div>
+                    <div class="status-range">Optimal: 200-400</div>
+                </div>
+            `;
+        }
+
+        function getStatusClass(value, min, max) {
+            if (value === undefined || value === null) return '';
+            if (value >= min && value <= max) return '';
+            if (value < min * 0.8 || value > max * 1.2) return 'critical';
+            return 'warning';
+        }
+
+        function updateCharts(data) {
+            const now = new Date().toLocaleTimeString();
+
+            chartData.labels.push(now);
+            chartData.temperature.push(data.airTemp);
+            chartData.humidity.push(data.humidity);
+            chartData.ph.push(data.pH);
+            chartData.tds.push(data.tds);
+            chartData.waterTemp.push(data.waterTemp);
+
+            if (chartData.labels.length > 20) {
+                chartData.labels.shift();
+                chartData.temperature.shift();
+                chartData.humidity.shift();
+                chartData.ph.shift();
+                chartData.tds.shift();
+                chartData.waterTemp.shift();
+            }
+
+            environmentChart.update();
+            waterQualityChart.update();
+        }
+
+        function updateTimestamp() {
+            document.getElementById('timestamp').textContent = new Date().toLocaleString();
+        }
+
+        function updateHealthScore(data) {
+            fetch('/optimize', { method: 'POST' })
+                .then(response => response.json())
+                .then(result => {
+                    const score = result.healthScore || 85;
+                    const scoreElement = document.getElementById('healthScore');
+                    scoreElement.textContent = score.toFixed(0) + '%';
+
+                    scoreElement.className = '';
+                    if (score >= 90) scoreElement.classList.add('health-excellent');
+                    else if (score >= 75) scoreElement.classList.add('health-good');
+                    else if (score >= 60) scoreElement.classList.add('health-fair');
+                    else scoreElement.classList.add('health-poor');
+
+                    updateRecommendations(result.recommendations);
+                });
+        }
+
+        function updateRecommendations(recommendations) {
+            const container = document.getElementById('recommendationsList');
+            if (!recommendations || recommendations.length === 0) {
+                container.innerHTML = '<div class="recommendation-item">All systems operating optimally!</div>';
+                return;
+            }
+
+            container.innerHTML = recommendations.map(rec =>
+                `<div class="recommendation-item ${rec.includes('ALERT') ? 'critical' : rec.includes('WARNING') ? 'warning' : ''}">${rec}</div>`
+            ).join('');
+        }
+
+        function showSection(section) {
+            const sections = ['dashboard', 'analytics', 'controls', 'settings', 'alerts'];
+            sections.forEach(s => {
+                document.getElementById(s + '-section').style.display = s === section ? 'block' : 'none';
+            });
+
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // Control functions
+        function toggleSystem() {
+            fetch('/control', { method: 'POST', body: 'action=toggle' });
+        }
+
+        function optimizeNow() {
+            fetch('/optimize', { method: 'POST' });
+        }
+
+        function emergencyStop() {
+            if (confirm('Are you sure you want to emergency stop the system?')) {
+                fetch('/control', { method: 'POST', body: 'action=emergency' });
+            }
+        }
+
+        function dosePHUp() {
+            fetch('/control', { method: 'POST', body: 'action=ph_up' });
+        }
+
+        function dosePHDown() {
+            fetch('/control', { method: 'POST', body: 'action=ph_down' });
+        }
+
+        function doseNutrients() {
+            fetch('/control', { method: 'POST', body: 'action=nutrients' });
+        }
+
+        function addWater() {
+            fetch('/control', { method: 'POST', body: 'action=water' });
+        }
+
+        // Slider updates
+        document.getElementById('lightIntensity')?.addEventListener('input', function() {
+            document.getElementById('lightValue').textContent = this.value + '%';
+            fetch('/control', { method: 'POST', body: `action=light&value=${this.value}` });
+        });
+
+        document.getElementById('pumpSpeed')?.addEventListener('input', function() {
+            document.getElementById('pumpValue').textContent = this.value + '%';
+            fetch('/control', { method: 'POST', body: `action=pump&value=${this.value}` });
+        });
+
+        document.getElementById('fanSpeed')?.addEventListener('input', function() {
+            document.getElementById('fanValue').textContent = this.value + '%';
+            fetch('/control', { method: 'POST', body: `action=fan&value=${this.value}` });
+        });
+
+        document.getElementById('photoperiod')?.addEventListener('input', function() {
+            document.getElementById('photoperiodValue').textContent = this.value + ' hours';
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initCharts();
+            updateData();
+            setInterval(updateData, 5000);
+        });
+    </script>
+</body>
+</html>
